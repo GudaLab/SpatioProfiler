@@ -111,7 +111,9 @@ This repository holds the SpatioProfiler landing page (`index.html`) and the wor
 
 ## Citation
 
-A paper describing SpatioProfiler is in preparation. VisiumFlow is the next version of VST-DAVis; for VisiumFlow please cite:
+A paper describing SpatioProfiler is in preparation. 
+
+VisiumFlow is the next version of VST-DAVis; for VisiumFlow please cite:
 
 Jagadesan S, Guda C. VST-DAVis: an R Shiny application and web-browser for spatial transcriptomics data analysis and visualization. *Bioinformatics Advances*, Volume 6, Issue 1, 2026, vbag007. https://doi.org/10.1093/bioadv/vbag007
 
