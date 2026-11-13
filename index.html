@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpatioProfiler | Spatial omics apps from the Guda Lab</title>
+<meta name="description" content="SpatioProfiler: six browser-based R Shiny applications from the Guda Lab for Xenium, MERSCOPE, CosMx, GeoMx DSP, Teton cytoprofiling, and Visium and Visium HD data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
+<style>
+  /* Same design tokens as https://www.gudalab-rtools.net/ */
+  :root {
+    --bg: #F4F6F8;
+    --surface: #FFFFFF;
+    --ink: #13233A;
+    --ink-2: #4B5B6F;
+    --rule: #D7DFE7;
+    --btn: #13233A;
+    --btn-ink: #FFFFFF;
+    /* Okabe-Ito colour-blind-safe palette: one colour per technology type */
+    --seq: #E69F00;   /* sequencing-based (Visium) */
+    --img: #0072B2;   /* imaging-based single cell */
+    --reg: #CC79A7;   /* region-based (GeoMx) */
+    --cyt: #009E73;   /* cytoprofiling (Teton) */
+    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0D1624;
+      --surface: #142034;
+      --ink: #E6EDF5;
+      --ink-2: #A6B3C3;
+      --rule: #263650;
+      --btn: #E6EDF5;
+      --btn-ink: #0D1624;
+      --seq: #F2B53A;
+      --img: #4BA6E3;
+      --reg: #E39AC4;
+      --cyt: #2FC79C;
+      color-scheme: dark;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 3px solid var(--img); outline-offset: 3px; border-radius: 8px; }
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 12px; z-index: 20; background: var(--surface); padding: 8px 14px; border-radius: 8px; }
+
+  /* ---------- Header ---------- */
+  .site-head {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; font-weight: 720; font-stretch: 112%;
+    font-size: 1.06rem; letter-spacing: -.005em; white-space: nowrap;
+  }
+  .brand svg { width: 26px; height: 26px; flex: none; }
+  .brand small { font-weight: 500; font-stretch: 100%; color: var(--ink-2); font-size: .9rem; }
+  .nav { display: flex; gap: 2px; }
+  .nav a {
+    text-decoration: none; color: var(--ink-2); font-weight: 520; white-space: nowrap;
+    padding: 8px 12px; border-radius: 999px;
+  }
+  .nav a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-top: 64px; padding-bottom: 56px; }
+  .eyebrow { margin: 0 0 12px; color: var(--ink-2); font-weight: 600; font-size: .95rem; letter-spacing: .02em; }
+  .hero h1 {
+    font-size: clamp(1.8rem, 3.1vw, 2.45rem);
+    font-weight: 760; font-stretch: 104%;
+    line-height: 1.1; letter-spacing: -.022em;
+    margin: 0 0 14px; text-wrap: pretty;
+  }
+  /* heading and introduction run the full width of the app boxes below */
+  .lede {
+    font-family: var(--serif); font-size: 1.15rem; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 32px;
+    text-align: justify; hyphens: auto;
+  }
+  @media (max-width: 720px) { .lede { text-align: left; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 620 .95rem/1 var(--sans);
+    text-decoration: none; white-space: nowrap;
+    padding: 12px 20px; border-radius: 999px;
+    border: 1.5px solid var(--btn);
+    transition: background-color .15s, border-color .15s;
+  }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn-primary { background: var(--btn); color: var(--btn-ink); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--btn) 82%, var(--img)); border-color: color-mix(in srgb, var(--btn) 82%, var(--img)); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: color-mix(in srgb, var(--ink) 28%, transparent); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .access { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; color: var(--ink-2); font-size: .95rem; }
+  .access svg { width: 16px; height: 16px; flex: none; color: var(--cyt); }
+
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+
+  /* ---------- Jump to a technology ---------- */
+  .jump {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--rule);
+  }
+  .jump-label { color: var(--ink-2); font-size: .95rem; margin-right: 4px; }
+  .jump a {
+    display: inline-flex; align-items: center; gap: 9px;
+    text-decoration: none; font-weight: 560; font-size: .95rem;
+    padding: 9px 16px 9px 13px; border-radius: 999px;
+    background: color-mix(in srgb, var(--c) 9%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--rule));
+  }
+  .jump a:hover { border-color: var(--c); }
+  .jump .count { color: var(--ink-2); font-weight: 500; }
+
+  /* ---------- Apps ---------- */
+  .tools { padding-top: 16px; padding-bottom: 32px; scroll-margin-top: 72px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 26px; }
+  h2 {
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 760; font-stretch: 108%;
+    letter-spacing: -.02em; line-height: 1.1; margin: 0;
+  }
+  .section-note { color: var(--ink-2); margin: 0; max-width: 52ch; }
+
+  .group {
+    background: var(--surface);
+    background: color-mix(in srgb, var(--c) 7%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--c) 26%, var(--rule));
+    border-radius: 26px;
+    padding: 6px 28px 6px;
+    margin-bottom: 20px;
+    scroll-margin-top: 80px;
+  }
+  .group-title { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 660; margin: 20px 0 0; }
+  .group-title .dot { width: 12px; height: 12px; }
+
+  .tool {
+    position: relative;
+    display: grid; grid-template-columns: minmax(170px, .34fr) minmax(0, 1fr);
+    gap: 14px 40px;
+    padding: 24px 16px 28px; margin: 0 -16px;
+    border-radius: 18px;
+    scroll-margin-top: 96px;
+  }
+  .tool + .tool::before {
+    content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
+    background: color-mix(in srgb, var(--c) 28%, var(--rule));
+  }
+  .tool-name {
+    font-size: clamp(1.65rem, 2.6vw, 2.05rem);
+    font-weight: 770; font-stretch: 118%;
+    letter-spacing: -.012em; line-height: 1.04;
+    margin: 0 0 6px;
+  }
+  .tool-kind { margin: 0; color: var(--ink-2); font-size: .95rem; }
+  .tool-body > p {
+    font-family: var(--serif); font-size: 1.07rem; line-height: 1.66;
+    margin: 0 0 16px; max-width: 68ch;
+  }
+  .facts { margin: 0 0 20px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: .93rem; max-width: 68ch; }
+  .facts dt { color: var(--ink-2); font-weight: 600; }
+  .facts dd { margin: 0; }
+  .tool-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .paper { font-size: .93rem; color: var(--ink-2); margin: 0 0 0 6px; }
+  .paper a { color: var(--ink); font-weight: 600; }
+  .tool:target { animation: flash 2.2s ease-out; }
+  @keyframes flash {
+    0%, 30% { background: color-mix(in srgb, var(--c) 22%, transparent); }
+    100% { background: transparent; }
+  }
+
+  /* ---------- Workflow ---------- */
+  .workflow { padding-top: 48px; padding-bottom: 16px; scroll-margin-top: 72px; }
+  .figure {
+    margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+    padding: 14px;
+  }
+  .figure a { display: block; }
+  .figure img { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; }
+  .figure figcaption { color: var(--ink-2); font-size: .93rem; padding: 12px 6px 2px; }
+  .steps {
+    list-style: none; margin: 22px 0 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;
+  }
+  .steps li {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 16px;
+    padding: 16px 18px; font-size: .95rem; color: var(--ink-2);
+  }
+  .steps b { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 4px; }
+  .steps .n {
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--ink); color: var(--bg); font-weight: 700; font-size: .85rem; margin-bottom: 8px;
+  }
+
+  /* ---------- Shared features ---------- */
+  .shared { padding-top: 48px; padding-bottom: 16px; scroll-margin-top: 72px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .feature { background: var(--surface); border: 1px solid var(--rule); border-radius: 20px; padding: 20px 22px; }
+  .feature h3 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 700; font-stretch: 108%; }
+  .feature p { margin: 0; font-family: var(--serif); color: var(--ink-2); line-height: 1.6; }
+
+  /* ---------- Publications ---------- */
+  .pubs { padding-top: 48px; padding-bottom: 72px; scroll-margin-top: 72px; }
+  .pub-list {
+    list-style: none; margin: 0; padding: 4px 28px;
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
+  }
+  .pub {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) auto;
+    gap: 8px 28px; align-items: start;
+    padding: 22px 0;
+  }
+  .pub + .pub { border-top: 1px solid var(--rule); }
+  .pub-tool { display: flex; align-items: center; gap: 9px; font-weight: 720; font-stretch: 112%; padding-top: 2px; }
+  .cite { font-family: var(--serif); font-size: 1rem; line-height: 1.6; margin: 0; }
+  .cite a { overflow-wrap: anywhere; }
+  .copy {
+    font: 620 .85rem/1 var(--sans); color: var(--ink);
+    background: transparent; cursor: pointer; white-space: nowrap;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+    border-radius: 999px; padding: 9px 14px;
+  }
+  .copy:hover { border-color: var(--ink); }
+
+  /* ---------- Footer ---------- */
+  .site-foot { border-top: 1px solid var(--rule); padding: 28px 0 40px; color: var(--ink-2); font-size: .93rem; }
+  .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
+  .foot-row p { margin: 0; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 920px) {
+    .hero { padding-top: 44px; padding-bottom: 48px; }
+    .jump { margin-top: 36px; }
+  }
+  @media (max-width: 720px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .brand small { display: none; }
+    .nav a { padding: 7px 8px; font-size: .93rem; }
+    .group { padding: 2px 16px 4px; border-radius: 20px; }
+    .tool { grid-template-columns: 1fr; gap: 10px; padding: 22px 12px 24px; margin: 0 -12px; }
+    .tool + .tool::before { left: 12px; right: 12px; }
+    .facts { grid-template-columns: 1fr; gap: 2px; }
+    .facts dd { margin-bottom: 8px; }
+    .pub-list { padding: 0 18px; }
+    .pub { grid-template-columns: 1fr; gap: 10px; }
+    .copy { justify-self: start; }
+    .figure { padding: 8px; border-radius: 16px; }
+  }
+  @media (max-width: 420px) {
+    .nav a[href="#shared"], .nav a[href="#workflow"] { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .tool:target { animation: none; background: color-mix(in srgb, var(--c) 14%, transparent); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#apps">Skip to the apps</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#top" aria-label="SpatioProfiler home">
+      <svg viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="5" cy="6" r="3.2" fill="var(--seq)"/>
+        <circle cx="13" cy="5" r="2.6" fill="var(--img)"/>
+        <circle cx="21" cy="7" r="3.2" fill="var(--img)"/>
+        <circle cx="6" cy="16" r="2.6" fill="var(--img)"/>
+        <circle cx="14.5" cy="15" r="3.6" fill="var(--reg)"/>
+        <circle cx="21.5" cy="20" r="2.6" fill="var(--cyt)"/>
+      </svg>
+      <span>SpatioProfiler <small>by Gudalab-Rtools</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#apps">Apps</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#shared">Features</a>
+      <a href="https://www.gudalab-rtools.net/">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+      <p class="eyebrow">SpatioProfiler &middot; Spatial omics Data Analysis and Visualization</p>
+      <h1>Analyse spatial omics data in your browser, whatever the platform.</h1>
+      <p class="lede">Six R Shiny applications from the Guda Lab, one for each spatial technology: Xenium, MERSCOPE, CosMx, GeoMx DSP, Teton cytoprofiling, and Visium and Visium HD. Each takes the instrument output through the same step-by-step workflow, from quality control to spatial and functional analysis, figures, tables and a report, without writing code.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#apps">Find your app</a>
+        <a class="btn btn-ghost" href="#workflow">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="5" height="4" rx="1"/><rect x="9.5" y="10" width="5" height="4" rx="1"/><path d="M4 6v3.5a1.5 1.5 0 0 0 1.5 1.5h4"/></svg>
+          See the workflow
+        </a>
+      </div>
+      <p class="access">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 4.9-.7"/></svg>
+        This website is free and open to all users and there is no login requirement.
+      </p>
+      <nav class="jump" aria-label="Browse by technology">
+        <span class="jump-label">Browse by technology</span>
+        <a href="#imaging" style="--c:var(--img)"><span class="dot"></span>Imaging-based single cell <span class="count">3</span></a>
+        <a href="#region" style="--c:var(--reg)"><span class="dot"></span>Region-based <span class="count">1</span></a>
+        <a href="#cytoprofiling" style="--c:var(--cyt)"><span class="dot"></span>Cytoprofiling <span class="count">1</span></a>
+        <a href="#sequencing" style="--c:var(--seq)"><span class="dot"></span>Sequencing-based <span class="count">1</span></a>
+      </nav>
+  </section>
+
+  <section class="wrap tools" id="apps" aria-labelledby="apps-title">
+    <div class="section-head">
+      <h2 id="apps-title">Pick an app by technology</h2>
+      <p class="section-note">Every app runs in your web browser on our Shiny server, so there is nothing to install. Each one opens with a built-in public example.</p>
+    </div>
+
+    <!-- Imaging-based -->
+    <div class="group" id="imaging" style="--c:var(--img)">
+      <h3 class="group-title"><span class="dot"></span>Imaging-based single-cell spatial transcriptomics</h3>
+
+      <article class="tool" id="xs-davis">
+        <div>
+          <h4 class="tool-name">XeniumFlow</h4>
+          <p class="tool-kind">R Shiny app &middot; 10x Genomics Xenium In Situ</p>
+        </div>
+        <div class="tool-body">
+          <p>XeniumFlow is a browser-based and user-friendly R Shiny application designed for researchers without programming proficiency to analyze and visualize 10x Genomics Xenium data at single-cell and subcellular resolution. Cells, segmentation polygons and transcripts are shown on the morphology image. It covers quality control, normalization and clustering with Seurat v5, doublet review with scDblFinder, cell annotation, markers and condition comparison with edgeR pseudobulk, interactive regions of interest, Moran&rsquo;s I and Geary&rsquo;s C, niches, BANKSY domains and spatial gradients, plus subclustering, CellChat, Monocle 3, GO, GSEA, pathway and TF activity analysis.</p>
+          <dl class="facts">
+            <dt>Input</dt><dd>Cell-feature counts and cell tables per sample, or Xenium output folders listed in a sample manifest; morphology image, boundaries and transcripts for one sample</dd>
+            <dt>Example</dt><dd>GEO GSE310658: mouse skin, mock and SspA + house dust mite treated, 62,074 cells</dd>
+          </dl>
+          <div class="tool-links">
+            <a class="btn btn-primary" href="https://www.gudalab-rtools.net/XeniumFlow" target="_blank" rel="noopener">Open XeniumFlow</a>
+            <a class="btn btn-ghost" href="flowcharts/XeniumFlow_workflow.jpg" target="_blank" rel="noopener">Workflow chart</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="tool" id="vm-davis">
+        <div>
+          <h4 class="tool-name">MerscopeFlow</h4>
+          <p class="tool-kind">R Shiny app &middot; Vizgen MERSCOPE (MERFISH)</p>
+        </div>
+        <div class="tool-body">
+          <p>MerscopeFlow is a browser-based and user-friendly R Shiny application designed for researchers without programming proficiency to analyze and visualize MERFISH data from the Vizgen MERSCOPE platform. Cells, boundaries and detected transcripts are shown on the DAPI mosaic, and the analyses follow the same workflow as XeniumFlow, from quality control and clustering to doublet review, annotation, condition comparison, spatial statistics, niches, domains, gradients, subclustering, cell-cell communication, trajectories and enrichment.</p>
+          <dl class="facts">
+            <dt>Input</dt><dd>cell_by_gene and cell_metadata per sample, or MERSCOPE region folders listed in a sample manifest; DAPI mosaic, boundaries and transcripts for one sample</dd>
+            <dt>Examples</dt><dd>GEO GSE307719: mouse brain, control and 4T1Br4 brain metastasis, all 312,014 cells; an image-complete region (Zenodo 21358431)</dd>
+          </dl>
+          <div class="tool-links">
+            <a class="btn btn-primary" href="https://www.gudalab-rtools.net/MerscopeFlow" target="_blank" rel="noopener">Open MerscopeFlow</a>
+            <a class="btn btn-ghost" href="flowcharts/MerscopeFlow_workflow.jpg" target="_blank" rel="noopener">Workflow chart</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="tool" id="csmi-davis">
+        <div>
+          <h4 class="tool-name">CosmxFlow</h4>
+          <p class="tool-kind">R Shiny app &middot; Bruker CosMx SMI</p>
+        </div>
+        <div class="tool-body">
+          <p>CosmxFlow is a browser-based and user-friendly R Shiny application designed for researchers without programming proficiency to analyze and visualize data from the Bruker CosMx Spatial Molecular Imager. Cells, polygons and transcripts are shown on the morphology images, and the analyses follow the same workflow as XeniumFlow, with results exported as Seurat objects, AnnData (.h5ad), 10x matrices or per-cell tables.</p>
+          <dl class="facts">
+            <dt>Input</dt><dd>Expression matrix and cell metadata per sample, or CosMx flat-file folders listed in a sample manifest; morphology image, polygons and transcripts for one sample</dd>
+            <dt>Example</dt><dd>Bruker CosMx human liver: normal liver and hepatocellular carcinoma</dd>
+          </dl>
+          <div class="tool-links">
+            <a class="btn btn-primary" href="https://www.gudalab-rtools.net/CosmxFlow" target="_blank" rel="noopener">Open CosmxFlow</a>
+            <a class="btn btn-ghost" href="flowcharts/CosmxFlow_workflow.jpg" target="_blank" rel="noopener">Workflow chart</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Region-based -->
+    <div class="group" id="region" style="--c:var(--reg)">
+      <h3 class="group-title"><span class="dot"></span>Region-based spatial profiling</h3>
+
+      <article class="tool" id="gdsp-davis">
+        <div>
+          <h4 class="tool-name">GeomxFlow</h4>
+          <p class="tool-kind">R Shiny app &middot; NanoString / Bruker GeoMx DSP</p>
+        </div>
+        <div class="tool-body">
+          <p>GeomxFlow is a browser-based and user-friendly R Shiny application designed for researchers without programming proficiency to analyze and visualize GeoMx DSP data. It takes DCC, PKC and annotation files through segment and probe QC, limit-of-quantification gene detection, Q3 or negative-probe normalization with optional RUV4 batch correction, clustering and linear mixed model differential expression, and shows the areas of interest on the OME-TIFF slide image, with SpatialDecon deconvolution, pathway and TF activity, GO, GSEA and KEGG pathway analysis.</p>
+          <dl class="facts">
+            <dt>Input</dt><dd>DCC files (.zip), PKC file, annotation workbook (.xlsx); OME-TIFF images optional</dd>
+            <dt>Examples</dt><dd>Bruker Spatial Organ Atlas mouse brain and mouse development E11; GEO GSE337812 mouse striatum; VoltRon COVID-19 lung TMA</dd>
+          </dl>
+          <div class="tool-links">
+            <a class="btn btn-primary" href="https://www.gudalab-rtools.net/GeomxFlow" target="_blank" rel="noopener">Open GeomxFlow</a>
+            <a class="btn btn-ghost" href="flowcharts/GeomxFlow_workflow.jpg" target="_blank" rel="noopener">Workflow chart</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Cytoprofiling -->
+    <div class="group" id="cytoprofiling" style="--c:var(--cyt)">
+      <h3 class="group-title"><span class="dot"></span>Spatial cytoprofiling</h3>
+
+      <article class="tool" id="tc-davis">
+        <div>
+          <h4 class="tool-name">TetonFlow</h4>
+          <p class="tool-kind">R Shiny app &middot; Element Biosciences AVITI24 Teton</p>
+        </div>
+        <div class="tool-body">
+          <p>TetonFlow is a browser-based and user-friendly R Shiny application designed for researchers without programming proficiency to analyze and visualize Teton cytoprofiling runs, which measure RNA, protein, phospho-protein and cell morphology in every cell. It covers quality control with a live filter cascade, batch-aware normalization, clustering, cell states named from signalling-module scores, markers, condition contrasts, phospho-to-total signalling, stain images with every cell&rsquo;s outline, spatial statistics, CellProfiler morphology, integrative analysis, trajectories, GO, GSEA and pathway analysis.</p>
+          <dl class="facts">
+            <dt>Input</dt><dd>A Cells2Stats output folder (.zip) or its files</dd>
+            <dt>Examples</dt><dd>Element public runs: HeLa with and without lambda phosphatase (ACE-3376); A549 IL-1&beta; time course with a CRISPR screen (WHTF-1078)</dd>
+          </dl>
+          <div class="tool-links">
+            <a class="btn btn-primary" href="https://www.gudalab-rtools.net/TetonFlow" target="_blank" rel="noopener">Open TetonFlow</a>
+            <a class="btn btn-ghost" href="flowcharts/TetonFlow_workflow.jpg" target="_blank" rel="noopener">Workflow chart</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Sequencing-based -->
+    <div class="group" id="sequencing" style="--c:var(--seq)">
+      <h3 class="group-title"><span class="dot"></span>Sequencing-based spatial transcriptomics</h3>
+
+      <article class="tool" id="vst-davis2">
+        <div>
+          <h4 class="tool-name">VisiumFlow</h4>
+          <p class="tool-kind">R Shiny app &middot; 10x Genomics Visium and Visium HD</p>
+        </div>
+        <div class="tool-body">
+          <p>VisiumFlow is a browser-based and user-friendly R Shiny application designed for researchers without programming proficiency to analyze and visualize 10x Genomics Visium (55 &micro;m spots) and Visium HD data, as 2, 8 or 16 &micro;m bins or as segmented cells. It supports single and multiple samples and group comparisons, nine spatial analyses (spatially variable genes, BANKSY or BayesSpace domains, RCTD deconvolution, niches, regions and boundaries, differential spatial patterns, spatial CNV, pathway and TF activity, spatial gradients), subclustering, and advanced functional analysis with CellChat, Monocle3, clusterProfiler, fgsea and hdWGCNA.</p>
+          <dl class="facts">
+            <dt>Input</dt><dd>Space Ranger outputs (h5 or matrix files with the spatial folder), Visium HD binned or segmented outputs, or a saved object</dd>
+            <dt>Examples</dt><dd>GSE230207 primary CNS lymphoma Visium sections; 10x Genomics human kidney Visium HD bins and cell segmentation</dd>
+          </dl>
+          <div class="tool-links">
+            <a class="btn btn-primary" href="https://www.gudalab-rtools.net/VisiumFlow" target="_blank" rel="noopener">Open VisiumFlow</a>
+            <a class="btn btn-ghost" href="flowcharts/VisiumFlow_workflow.jpg" target="_blank" rel="noopener">Workflow chart</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap workflow" id="workflow" aria-labelledby="workflow-title">
+    <div class="section-head">
+      <h2 id="workflow-title">One workflow, six technologies</h2>
+      <p class="section-note">&nbsp;</p>
+    </div>
+    <figure class="figure">
+      <a href="flowcharts/SpatioProfiler_all_apps_workflow.jpg" target="_blank" rel="noopener">
+        <img src="flowcharts/SpatioProfiler_all_apps_workflow_web.jpg" width="2400" height="1200" loading="lazy"
+             alt="Workflow of the six SpatioProfiler apps: data upload, quality control, normalization and clustering, then annotation, markers and condition comparison, spatial analysis and advanced analysis, with shared outputs.">
+      </a>
+      <figcaption>Workflow of the six apps. Open the image for full size; each app&rsquo;s own chart is linked from its card above.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><span class="n">1</span><b>Upload</b>Instrument output, a built-in example or a saved object; samples mapped to conditions</li>
+      <li><span class="n">2</span><b>Quality control</b>Thresholds, filtering and spatial QC maps</li>
+      <li><span class="n">3</span><b>Normalize and cluster</b>Normalization, integration, clustering and UMAP</li>
+      <li><span class="n">4</span><b>Annotate and compare</b>Cell types, markers, gene plots and condition comparison</li>
+      <li><span class="n">5</span><b>Spatial analysis</b>Images, regions, statistics, niches, domains and gradients</li>
+      <li><span class="n">6</span><b>Advanced analysis</b>Subclustering, communication, trajectories and enrichment</li>
+    </ol>
+  </section>
+
+  <section class="wrap shared" id="shared" aria-labelledby="shared-title">
+    <div class="section-head">
+      <h2 id="shared-title">The same features in every app</h2>
+      <p class="section-note">Learn one app and you know the others.</p>
+    </div>
+    <div class="features">
+      <div class="feature"><h3>Step-by-step menus</h3><p>Pages stay locked until the step before them has finished, so the analysis always runs in a valid order.</p></div>
+      <div class="feature"><h3>Run Log</h3><p>A live console and progress bar for every step, with the run history and every parameter you chose.</p></div>
+      <div class="feature"><h3>Bulk Downloads</h3><p>One ZIP with a folder per menu: every completed figure and table, the run report and the session information.</p></div>
+      <div class="feature"><h3>Manual</h3><p>Step-by-step instructions for every page, illustrated with a reference run and the approximate time of each step.</p></div>
+      <div class="feature"><h3>Publication-ready output</h3><p>Figures as JPG, TIFF, PDF, SVG, BMP, EPS or PS, tables as CSV, and the analysis object to reload later.</p></div>
+      <div class="feature"><h3>Sessions</h3><p>Your session stays open while you work and closes after 24 hours without activity.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap pubs" id="publications" aria-labelledby="pubs-title">
+    <div class="section-head">
+      <h2 id="pubs-title">Publication</h2>
+      <p class="section-note">VisiumFlow is the updated version of VST-DAVis</p>
+    </div>
+    <ol class="pub-list">
+      <li class="pub" style="--c:var(--seq)">
+        <span class="pub-tool"><span class="dot"></span>VST-DAVis</span>
+        <p class="cite" id="cite-vst">Jagadesan S, Guda C, VST-DAVis: An R shiny Application and web-browser for Spatial Transcriptomics Data Analysis and Visualization, Bioinformatics Advances, Volume 6, Issue 1, 2026;vbag007. <a href="https://doi.org/10.1093/bioadv/vbag007">https://doi.org/<wbr>10.1093/<wbr>bioadv/vbag007</a></p>
+        <button class="copy" type="button" data-for="cite-vst"><span aria-live="polite">Copy citation</span></button>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <p>SpatioProfiler is maintained by Sankarasubramanian Jagadesan and Babu Guda, University of Nebraska Medical Center.</p>
+    <p>All Guda Lab tools are at <a href="https://www.gudalab-rtools.net/">gudalab-rtools.net</a>; source code is on <a href="https://github.com/GudaLab">GitHub</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* ---- Copy citation buttons ---- */
+  function copyText(text, done) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  }
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { if (document.execCommand('copy')) done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (btn) {
+    btn.addEventListener('click', function () {
+      var src = document.getElementById(btn.getAttribute('data-for'));
+      var label = btn.querySelector('span');
+      if (!src) return;
+      copyText(src.textContent.replace(/\s+/g, ' ').trim(), function () {
+        label.textContent = 'Copied';
+        setTimeout(function () { label.textContent = 'Copy citation'; }, 1800);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
