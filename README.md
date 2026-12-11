@@ -13,7 +13,7 @@ Zenodo: [![DOI](https://zenodo.org/badge/github/1456997027.svg)](https://doi.org
 ## The six applications
 
 | Application | Platform | Data type | Spatial unit | Web app | GitHub | Zenodo |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | **XeniumFlow** | 10x Genomics Xenium | Imaging-based single cell | Segmented cells | [www.gudalab-rtools.net/XeniumFlow](https://www.gudalab-rtools.net/XeniumFlow) | [GudaLab/XeniumFlow](https://github.com/GudaLab/XeniumFlow) | [![DOI](https://zenodo.org/badge/github/1457052684.svg)](https://doi.org/10.5281/zenodo.25097016) |
 | **MerscopeFlow** | Vizgen MERSCOPE | Imaging-based single cell | Segmented cells | [www.gudalab-rtools.net/MerscopeFlow](https://www.gudalab-rtools.net/MerscopeFlow) | [GudaLab/MerscopeFlow](https://github.com/GudaLab/MerscopeFlow) | [![DOI](https://zenodo.org/badge/github/1457033930.svg)](https://doi.org/10.5281/zenodo.25097102) |
 | **CosmxFlow** | Bruker CosMx SMI | Imaging-based single cell | Segmented cells | [www.gudalab-rtools.net/CosmxFlow](https://www.gudalab-rtools.net/CosmxFlow) | [GudaLab/CosmxFlow](https://github.com/GudaLab/CosmxFlow) | [![DOI](https://zenodo.org/badge/github/1457044523.svg)](https://doi.org/10.5281/zenodo.25096941) |
